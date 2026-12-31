@@ -1,67 +1,46 @@
 # R-Files
 
-A private, browser-based file manager by **ROPA-SW**. Beta v0.1.0-beta.1 (Pass 3).
+Local-first file manager for Android (Capacitor 6) and desktop/web by **ROPA-SW** (`com.ropa.rfiles`, `v0.1.0-beta.1`). No accounts, no cloud sync, no telemetry.
 
-Files stay in your browser. No account, no server upload, no tracking.
+## What's Inside
 
-## Features
+- **Browser & selection** — grid/list layouts, sorting, breadcrumbs, Shift/Ctrl/Cmd multi-select, single-tap open and explicit touch select mode
+- **Gestures & menus** — two-finger tap Quick Peek, context menus, Workspace Menu on blank areas
+- **File operations** — create, rename, copy, move, trash, restore, delete with rollback and `RecoveryError` reporting
+- **Batch rename** — two-phase rename with find/replace, regex, numbering, prefix/suffix, and case transforms
+- **Search** — filters (`type:pdf`, `size:>10mb`, `modified:30d`), fuzzy `~query`, exact phrases, saved searches
+- **Archives** — streaming ZIP inspect/create/extract (ratio limits on by default), TAR/TAR.GZ/TGZ/GZIP extraction, Web Worker offload where available; 7Z, RAR, and BZIP2 are detection-only
+- **Storage tools** — duplicate detection (hash and name+size), category/folder breakdowns, largest files, empty folders, folder diffing
+- **Tasks & history** — background task queue (progress, cancel) and operation log with Undo
+- **Safe Folder (`Lab`)** — AES-256-GCM vault in `rfiles-vault` IndexedDB (PBKDF2-SHA-256 at 310k iterations, recovery key, throttling, auto-lock, encrypted backup/restore)
+- **Appearance & input** — light/dark CSS tokens (`src/styles/theme.css`), `prefers-reduced-motion`, and `Auto` / `Touch` / `Desktop` overrides
+- **Android shell** — Capacitor 6 WebView (`androidScheme: 'https'`), `navigator.storage.persist()`, hardware Back handling, and SW registration skipped inside native builds
 
-- **File browser** — grid/list views, sorting, breadcrumbs, Shift-range & Ctrl/Cmd multi-select (desktop), single-tap open & explicit select mode (touch)
-- **Quick Peek & Workspace Menu** — two-finger tap preview on touch (or context menu), blank-area double-tap/right-click Workspace Menu
-- **File operations** — create, rename, copy, move, trash, restore, delete with strict rollback & `RecoveryError` reporting
-- **Batch rename** — atomic two-phase rename with find/replace, regex, numbering, prefix/suffix, and case transforms
-- **Advanced search** — `type:pdf size:>10mb modified:30d`, fuzzy `~notes`, exact phrases, saved searches
-- **Archive management** — streaming bounded ZIP decompression (`enforceRatio: true` by default), TAR/TAR.GZ/TGZ/GZIP support, Web Worker offload when available
-- **Duplicate detection** — hash-based (confirmed) and name+size (probable)
-- **Storage & cleanup analysis** — by category, by folder, largest files, empty folders, reclaimable space
-- **Folder comparison** — diff two folders by relative path
-- **Activity & Tasks** — unified background task queue (progress + cancel) and operation history with Undo
-- **Collections** — Recent, Favorites, Categories, Saved Views, and Saved Searches
-- **Experimental Safe Folder (`Lab`)** — client-side AES-256-GCM encrypted vault in an isolated `rfiles-vault` IndexedDB store (PBKDF2-SHA-256 310,000 iterations, recovery key, failed-attempt throttling, auto-lock, encrypted backup/restore)
-- **Light/dark themes** — centralized CSS design tokens (`src/styles/theme.css`) with `prefers-reduced-motion` support
-- **Mobile & desktop interaction modes** — `Auto`, `Touch`, or `Desktop` override in Settings
+## Storage & Permissions
 
-## Archive Support
+Workspace files live in `rfiles` (IndexedDB) and Safe Folder items in `rfiles-vault` (IndexedDB) under the WebView's HTTPS origin—not direct `/sdcard` directory access. See [SAFE_FOLDER_SECURITY.md](./SAFE_FOLDER_SECURITY.md) for crypto scope and limits, and [ANDROID_BUILD.md](./ANDROID_BUILD.md) for manifest permissions (`INTERNET`, scoped media on Android 13+, capped legacy storage flags, `allowBackup="false"`).
 
-| Format | Level |
-|--------|-------|
-| ZIP | Full: streaming inspect, extract, create |
-| TAR | Inspect, extract |
-| TAR.GZ / TGZ | Inspect, extract |
-| GZIP | Extract single file (streaming, ratio-limited) |
-| 7Z, RAR, BZIP2 | Identify only |
-
-## Privacy & Safe Folder
-
-- All regular file data is stored locally in your browser's `rfiles` IndexedDB database.
-- Experimental **Safe Folder** items are encrypted and isolated in a separate `rfiles-vault` IndexedDB database.
-- See [SAFE_FOLDER_SECURITY.md](./SAFE_FOLDER_SECURITY.md) for cryptography details and the honest threat model.
-
-## Development
+## Build & Test
 
 ```bash
-npm install        # Install dependencies
-npm run dev        # Start dev server (http://localhost:5173)
-npm run typecheck  # TypeScript check (tsc --noEmit)
-npm run build      # Typecheck + production build to dist/
-npm run preview    # Preview production build
-```
+npm ci               # Clean install from lockfile
+npm run typecheck    # tsc --noEmit
+npm run build        # Typecheck + Vite bundle to dist/
+npx cap sync android # Copy web assets & sync Capacitor plugins
+npm run dev          # Local dev server (http://localhost:5173)
+npm run preview      # Preview production build
 
-## Tests
+npm run test:unit    # tsx suites (logic, compare, integrity, stage2-5, reliability, pass2-3)
+npm run test:e2e     # Playwright against preview (playwright.preview.config.ts)
+npm run bench        # Benchmark harness (tests/bench.ts)
 
-```bash
-npm run test:unit  # Runs logic, compare, integrity, stage2–stage5, reliability, pass2, and pass3 tests via tsx
-npm run test:e2e   # Runs Playwright end-to-end tests (playwright.preview.config.ts)
-npm run bench      # Runs performance benchmark harness (tests/bench.ts)
-```
+Debug APKs are built via .github/workflows/android-build.yml (workflow_dispatch and pushes to main outside *.md), uploading rfiles-android-debug-apk from android/app/build/outputs/apk/debug/app-debug.apk.
+Docs
+ * ANDROID_BUILD.md — Capacitor 6 setup, CI workflow, permissions
+ * ARCHITECTURE_IA.md — navigation, interaction modes, core layers
+ * DESIGN_SYSTEM.md — design tokens and motion
+ * SAFE_FOLDER_SECURITY.md — vault cryptography and threat model
+ * ENGINEERING_AUDIT_REPORT.md & REPAIR_REPORT.md — Pass 3 audit findings and fixes
+ * TEST_RESULTS.md & PERFORMANCE_REPORT.md — checks and benchmarks
+ * DEPLOY.md — self-hosted web deployment
 
-## Documentation
-
-- [ARCHITECTURE_IA.md](./ARCHITECTURE_IA.md) — Information architecture, navigation, interaction modes, and core layers
-- [DESIGN_SYSTEM.md](./DESIGN_SYSTEM.md) — Centralized CSS design tokens and motion guidelines
-- [SAFE_FOLDER_SECURITY.md](./SAFE_FOLDER_SECURITY.md) — Safe Folder crypto design and honest threat model
-- [ENGINEERING_AUDIT_REPORT.md](./ENGINEERING_AUDIT_REPORT.md) — Pass 3 findings, severities, root causes, and status
-- [REPAIR_REPORT.md](./REPAIR_REPORT.md) — Pass 3 audit fixes, verification honesty, and UI iteration notes
-- [TEST_RESULTS.md](./TEST_RESULTS.md) — Static audit results and unrun local test commands
-- [PERFORMANCE_REPORT.md](./PERFORMANCE_REPORT.md) — Structural optimizations and benchmark status
-- [DEPLOY.md](./DEPLOY.md) — Home server deployment instructions
