@@ -1,0 +1,43 @@
+{
+  "name": "r-files",
+  "private": true,
+  "version": "0.1.0-beta.1",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "test:unit": "tsx tests/logic.test.ts && tsx tests/compare.test.ts && tsx tests/integrity.test.ts && tsx tests/stage2.test.ts && tsx tests/stage3.test.ts && tsx tests/stage4.test.ts && tsx tests/stage5.test.ts && tsx tests/reliability.test.ts && tsx tests/pass2.test.ts && tsx tests/pass3.test.ts",
+    "test:e2e": "playwright test --config=playwright.preview.config.ts",
+    "bench": "tsx tests/bench.ts",
+    "test": "npm run test:unit",
+    "cap:sync": "cap sync android",
+    "cap:open:android": "cap open android"
+  },
+  "dependencies": {
+    "dexie": "^4.0.10",
+    "fflate": "^0.8.2",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "zustand": "^5.0.2",
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/app": "^6.0.2",
+    "@capacitor/core": "^6.2.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.4",
+    "playwright": "^1.66.1",
+    "tsx": "^4.19.2",
+    "typescript": "^5.6.3",
+    "vite": "^6.0.3",
+    "@capacitor/cli": "^6.2.0"
+  },
+  "allowScripts": {
+    "esbuild@0.25.12": true,
+    "esbuild@0.28.2": true
+  }
+}
